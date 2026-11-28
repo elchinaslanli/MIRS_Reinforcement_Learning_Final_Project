@@ -1,0 +1,25 @@
+# Virtualenv
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Local / temp
+*.old
+*.bak
+touch_traj.json
+*_traj.json
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+PROGRESS.md

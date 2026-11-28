@@ -1,0 +1,202 @@
+{
+  "created_at": "2026-11-28T16:22:47.836116+00:00",
+  "joint_map": "lerobot_degrees_to_so101_new_calib",
+  "scene": "/home/elchina/Documents/udg3rd/reinforcement learning/robot_learning_labs/final_project/SO-ARM100/Simulation/SO101/scene_a3_playground.xml",
+  "tip_site": "gripperframe",
+  "tip_body": "gripper",
+  "tip_offset_local_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "invert_gripper": false,
+  "gripper_closed_pct": 0.9352037408149633,
+  "gripper_open_pct": 96.45958583834336,
+  "signs": {
+    "shoulder_pan": 1.0,
+    "shoulder_lift": 1.0,
+    "elbow_flex": 1.0,
+    "wrist_flex": 1.0,
+    "wrist_roll": 1.0
+  },
+  "joint_offsets_rad": {
+    "shoulder_pan": 0.0,
+    "shoulder_lift": -0.15707963267948966,
+    "elbow_flex": 0.0,
+    "wrist_flex": -0.07853981633974483,
+    "wrist_roll": 0.0
+  },
+  "joint_offsets_deg": {
+    "shoulder_pan": 0.0,
+    "shoulder_lift": -9.0,
+    "elbow_flex": 0.0,
+    "wrist_flex": -4.5,
+    "wrist_roll": 0.0
+  },
+  "rigid": {
+    "R": [
+      [
+        1.0000000000000002,
+        4.8536524125878077e-17,
+        0.0
+      ],
+      [
+        1.1633950537807566e-16,
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "t_m": [
+      -0.02831076403881673,
+      0.05290354480681552,
+      0.0009990520696357558
+    ],
+    "rmse_m": 0.1235680476498678,
+    "rmse_mm": 123.5680476498678,
+    "rmse_before_joint_offsets_mm": 40.08240351218228
+  },
+  "rmse_after_joint_offsets_mm": 123.5680476498678,
+  "samples": [
+    {
+      "name": "BL",
+      "target_xyz_m": [
+        0.022235299999999993,
+        0.18,
+        0.0
+      ],
+      "joints_deg": {
+        "shoulder_pan": -91.20879120879121,
+        "shoulder_lift": -1.3186813186813187,
+        "elbow_flex": 42.505494505494504,
+        "wrist_flex": 56.30769230769231,
+        "wrist_roll": -1.8021978021978022,
+        "gripper": 0.8684034736138945
+      },
+      "fk_xyz_m": [
+        0.03514838177078063,
+        0.16348919504226886,
+        0.009127679367029726
+      ],
+      "aligned_xyz_m": [
+        0.006837617731963917,
+        -0.11058565023545333,
+        -0.00812862729739397
+      ],
+      "error_mm": 291.10682459146943
+    },
+    {
+      "name": "BR",
+      "target_xyz_m": [
+        0.022235299999999993,
+        -0.13,
+        0.0
+      ],
+      "joints_deg": {
+        "shoulder_pan": 97.97802197802197,
+        "shoulder_lift": -27.076923076923077,
+        "elbow_flex": 64.65934065934066,
+        "wrist_flex": 58.76923076923077,
+        "wrist_roll": 3.2967032967032965,
+        "gripper": 0.8684034736138945
+      },
+      "fk_xyz_m": [
+        0.021765140037556776,
+        -0.11844272886269358,
+        0.0085250470479096
+      ],
+      "aligned_xyz_m": [
+        -0.006545624001259954,
+        0.1713462736695091,
+        -0.007525994978273845
+      ],
+      "error_mm": 302.811094316701
+    },
+    {
+      "name": "TL",
+      "target_xyz_m": [
+        0.1146353,
+        0.12,
+        0.0
+      ],
+      "joints_deg": {
+        "shoulder_pan": -57.89010989010989,
+        "shoulder_lift": -14.857142857142858,
+        "elbow_flex": 56.30769230769231,
+        "wrist_flex": 57.0989010989011,
+        "wrist_roll": 3.120879120879121,
+        "gripper": 0.8016032064128256
+      },
+      "fk_xyz_m": [
+        0.10989142093574597,
+        0.11239883378214165,
+        0.006965988731125028
+      ],
+      "aligned_xyz_m": [
+        0.08158065689692927,
+        -0.05949528897532611,
+        -0.005966936661489272
+      ],
+      "error_mm": 182.61098687682906
+    },
+    {
+      "name": "TR",
+      "target_xyz_m": [
+        0.1146353,
+        -0.07,
+        0.0
+      ],
+      "joints_deg": {
+        "shoulder_pan": 44.35164835164835,
+        "shoulder_lift": -29.186813186813186,
+        "elbow_flex": 67.38461538461539,
+        "wrist_flex": 68.0,
+        "wrist_roll": 3.8241758241758244,
+        "gripper": 0.8684034736138945
+      },
+      "fk_xyz_m": [
+        0.10119065587722825,
+        -0.06171309351667991,
+        0.0058425084220918855
+      ],
+      "aligned_xyz_m": [
+        0.07287989183841154,
+        0.11461663832349545,
+        -0.00484345635245613
+      ],
+      "error_mm": 189.34169199108612
+    },
+    {
+      "name": "GOAL",
+      "target_xyz_m": [
+        0.1146353,
+        0.025,
+        0.0
+      ],
+      "joints_deg": {
+        "shoulder_pan": -22.98901098901099,
+        "shoulder_lift": -29.89010989010989,
+        "elbow_flex": 70.81318681318682,
+        "wrist_flex": 69.14285714285714,
+        "wrist_roll": 3.8241758241758244,
+        "gripper": 0.8684034736138945
+      },
+      "fk_xyz_m": [
+        0.1059860640388167,
+        0.027903544806815537,
+        0.0009990520696357558
+      ],
+      "aligned_xyz_m": [
+        0.0776753,
+        0.024999999999999998,
+        0.0
+      ],
+      "error_mm": 36.959999999999994
+    }
+  ],
+  "note": "Tip Kabsch + offsets for pan/lift/elbow/wrist_flex. wrist_roll from jaw left\u2194right orientation. Gripper from closed/open LeRobot %. Mirror loads when joint_map == 'lerobot_degrees_to_so101_new_calib'. wrist_roll offset zeroed 2026-11-28 (prior -90\u00b0 flipped jaws vertical in twin)."
+}

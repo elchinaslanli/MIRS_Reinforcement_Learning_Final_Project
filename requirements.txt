@@ -1,0 +1,20 @@
+# Final project — SO-100 cube push (LeRobot + Feetech + print tools)
+# Python >= 3.12 required by lerobot
+
+# Robot stack (SO-100 / SO-101 Feetech STS3215)
+# core_scripts: calibrate / record / replay / find-port CLIs + hardware deps
+# feetech: Feetech / rustypot motor support
+lerobot[feetech,core_scripts,gamepad]>=0.7.0
+
+# Workspace mat + ArUco cube print generators
+matplotlib>=3.6
+# opencv / numpy / pillow come with lerobot; pin lightly for the print scripts
+numpy>=2.0,<2.3
+opencv-python-headless>=4.9,<4.14
+Pillow>=10.0,<14.0
+
+# RL env scaffolding (also pulled by lerobot; listed explicitly for clarity)
+gymnasium>=1.1.1,<2.0
+
+# MuJoCo sim (SO-100 MJCF from menagerie / friend)
+mujoco>=3.2.0
