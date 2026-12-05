@@ -6,16 +6,27 @@ Use for autonomous trajectories, calib-touch replay, and later policy inference.
 Examples
 --------
   # Replay touch poses from calibration JSON
-  python so100_runtime.py --from-calib playground_touch_calibration.json
+  python scripts/so100_runtime.py --from-calib calib/playground_touch_calibration.json
+
+  # Same + live ArUco cube from USB camera (like mirror --camera)
+  python scripts/so100_runtime.py --from-calib calib/playground_touch_calibration.json --camera
 
   # Run a joint trajectory file (same format inference can emit)
-  python so100_runtime.py --trajectory my_traj.json
+  python scripts/so100_runtime.py --trajectory my_traj.json
 
   # Dry-run (viewer only)
-  python so100_runtime.py --from-calib playground_touch_calibration.json --dry-run
+  python scripts/so100_runtime.py --from-calib calib/playground_touch_calibration.json --dry-run
 """
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path as _Path
+
+_ROOT = _Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
 
 import argparse
 import json
@@ -30,7 +41,8 @@ import mujoco.viewer
 import numpy as np
 from lerobot.robots.so_follower import SO100Follower, SO100FollowerConfig
 
-from so100_joint_map import (
+from playground.aruco_cube_tracker import ArucoCubeTracker, parse_camera_arg
+from playground.joint_map import (
     ARM_KEYS,
     GRIPPER_KEY,
     JAW_JOINT,
@@ -41,10 +53,9 @@ from so100_joint_map import (
     lerobot_deg_to_mujoco_rad,
     mujoco_rad_to_lerobot_deg,
 )
+from playground.paths import DEFAULT_CALIB, DEFAULT_SCENE
 
-HERE = Path(__file__).resolve().parent
-DEFAULT_SCENE = HERE / "scene_a3_playground.xml"
-DEFAULT_CALIB = HERE / "playground_touch_calibration.json"
+DEFAULT_CAMERA = "/dev/v4l/by-id/usb-046d_0825_A34459A0-video-index0"
 
 # Folded home (MuJoCo rad); wrist_roll filled from current / clamp at runtime.
 SIM_HOME_RAD: dict[str, float] = {
@@ -203,6 +214,10 @@ class SO100Runtime:
         roll_max: float = DEFAULT_ROLL_MAX_RAD,
         dry_run: bool = False,
         show_viewer: bool = True,
+        camera: str | int | None = None,
+        camera_model: str = "c270",
+        camera_fov: float | None = None,
+        show_camera: bool = False,
     ) -> None:
         self.fps = float(fps)
         self.dt = 1.0 / max(1.0, self.fps)
@@ -211,6 +226,10 @@ class SO100Runtime:
         self.port = port
         self.robot_id = robot_id
         self.max_delta = max_delta
+        self._camera_arg = camera
+        self._camera_model = camera_model
+        self._camera_fov = camera_fov
+        self._show_camera = bool(show_camera)
 
         if calib_path and calib_path.is_file():
             (
@@ -256,8 +275,16 @@ class SO100Runtime:
         if roll_aid >= 0:
             self.model.actuator_ctrlrange[roll_aid] = (self.roll_lo, self.roll_hi)
 
+        cube_jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, "cube_joint")
+        self.cube_qadr = int(self.model.jnt_qposadr[cube_jid]) if cube_jid >= 0 else -1
+        self.cube_dadr = int(self.model.jnt_dofadr[cube_jid]) if cube_jid >= 0 else -1
+        if self._camera_arg is not None and self.cube_qadr < 0:
+            raise SystemExit("Scene has no cube_joint; regenerate playground scene.")
+
         self.robot: SO100Follower | None = None
         self._viewer = None
+        self._tracker: ArucoCubeTracker | None = None
+        self._last_cube_log = 0.0
         self._cmd_joints = {k: 0.0 for k in JOINT_NAMES}
 
     # ----- lifecycle ---------------------------------------------------------
@@ -290,12 +317,28 @@ class SO100Runtime:
 
     def __enter__(self) -> SO100Runtime:
         self.connect()
+        if self._camera_arg is not None:
+            cam = parse_camera_arg(str(self._camera_arg))
+            self._tracker = ArucoCubeTracker(
+                cam,
+                model=self._camera_model,
+                fov_deg=self._camera_fov,
+                show=self._show_camera,
+            )
+            print(
+                "ArUco cube tracking ON (background vision thread) — "
+                "need ≥2 mat markers (0–3) + ≥1 cube face (5–10).",
+                flush=True,
+            )
         if self.show_viewer:
             self._viewer = mujoco.viewer.launch_passive(self.model, self.data)
             self._viewer.__enter__()
         return self
 
     def __exit__(self, *exc) -> None:
+        if self._tracker is not None:
+            self._tracker.close()
+            self._tracker = None
         if self._viewer is not None:
             self._viewer.__exit__(*exc)
             self._viewer = None
@@ -384,6 +427,27 @@ class SO100Runtime:
                 open_pct=self.open_pct,
             )
         mujoco.mj_forward(self.model, self.data)
+
+    def update_cube_from_camera(self) -> None:
+        """Apply latest vision-thread pose (non-blocking; never calls ``cap.read``)."""
+        if self._tracker is None or self.cube_qadr < 0:
+            return
+        pose = self._tracker.latest_pose()
+        if pose is None:
+            return
+        self.data.qpos[self.cube_qadr : self.cube_qadr + 3] = pose.pos_m
+        self.data.qpos[self.cube_qadr + 3 : self.cube_qadr + 7] = pose.quat_wxyz
+        if self.cube_dadr >= 0:
+            self.data.qvel[self.cube_dadr : self.cube_dadr + 6] = 0.0
+        now = time.perf_counter()
+        if now - self._last_cube_log > 1.0:
+            p = pose.pos_m
+            print(
+                f"cube xyz=({p[0]:.3f},{p[1]:.3f},{p[2]:.3f}) "
+                f"faces={pose.face_ids} mat={pose.n_mat}",
+                flush=True,
+            )
+            self._last_cube_log = now
 
     def tip_xpos(
         self,
@@ -487,10 +551,21 @@ class SO100Runtime:
         meta["tip_offset_m"] = [float(x) for x in delta_xyz_m]
         return Trajectory(waypoints=out, meta=meta)
 
-    def spin_once(self) -> None:
+    def spin_once(self, *, t0: float | None = None) -> None:
+        """One control tick: apply latest cube pose, sync viewer, sleep remaining dt.
+
+        Pass ``t0=time.perf_counter()`` from the start of the tick so vision /
+        send_action latency is subtracted from the sleep (steady motor rate).
+        """
+        if t0 is None:
+            t0 = time.perf_counter()
+        # Non-blocking: vision thread owns the camera.
+        if self._tracker is not None:
+            self.update_cube_from_camera()
+            mujoco.mj_forward(self.model, self.data)
         if self._viewer is not None:
             self._viewer.sync()
-        time.sleep(self.dt)
+        time.sleep(max(0.0, self.dt - (time.perf_counter() - t0)))
 
     # ----- commands (inference-friendly) -------------------------------------
 
@@ -536,14 +611,16 @@ class SO100Runtime:
         for i in range(n + 1):
             if not self.viewer_running:
                 return
+            t0 = time.perf_counter()
             t = i / n
             self.step_action(lerp_joints(start, target, t))
-            self.spin_once()
+            self.spin_once(t0=t0)
         if hold_s > 0:
             t_end = time.perf_counter() + hold_s
             while time.perf_counter() < t_end and self.viewer_running:
+                t0 = time.perf_counter()
                 self.step_action(target)
-                self.spin_once()
+                self.spin_once(t0=t0)
 
     def run_trajectory(self, traj: Trajectory) -> None:
         print(f"Running trajectory ({len(traj.waypoints)} waypoints)…", flush=True)
@@ -573,10 +650,11 @@ class SO100Runtime:
         while self.viewer_running:
             if steps is not None and n >= steps:
                 break
+            t0 = time.perf_counter()
             obs = self.get_joints_deg()
             action = policy_fn(obs)
             self.step_action(action)
-            self.spin_once()
+            self.spin_once(t0=t0)
             n += 1
 
 
@@ -610,6 +688,32 @@ def build_argparser() -> argparse.ArgumentParser:
     p.add_argument("--roll-max", type=float, default=DEFAULT_ROLL_MAX_RAD)
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--no-viewer", action="store_true")
+    p.add_argument(
+        "--camera",
+        nargs="?",
+        const=DEFAULT_CAMERA,
+        default=None,
+        help=(
+            "Enable ArUco cube tracking. Optional device index/path "
+            f"(default if flag alone: {DEFAULT_CAMERA})"
+        ),
+    )
+    p.add_argument(
+        "--show-camera",
+        action="store_true",
+        help="OpenCV preview window with detected markers",
+    )
+    p.add_argument(
+        "--camera-model",
+        default="c270",
+        help="Intrinsics preset: c270 (default) | fov",
+    )
+    p.add_argument(
+        "--camera-fov",
+        type=float,
+        default=None,
+        help="Override with horizontal FOV (deg); ignores --camera-model",
+    )
     return p
 
 
@@ -629,6 +733,10 @@ def main(argv: Iterable[str] | None = None) -> None:
         roll_max=args.roll_max,
         dry_run=args.dry_run,
         show_viewer=not args.no_viewer,
+        camera=args.camera,
+        camera_model=args.camera_model,
+        camera_fov=args.camera_fov,
+        show_camera=args.show_camera,
     ) as rt:
         home = rt.home_joints_deg()
         traj: Trajectory | None = None
@@ -668,8 +776,9 @@ def main(argv: Iterable[str] | None = None) -> None:
         rt.run_trajectory(traj)
         # Keep viewer open after trajectory until closed.
         while rt.viewer_running and not args.no_viewer:
+            t0 = time.perf_counter()
             rt.mirror_joints(rt.get_joints_deg())
-            rt.spin_once()
+            rt.spin_once(t0=t0)
 
 
 if __name__ == "__main__":

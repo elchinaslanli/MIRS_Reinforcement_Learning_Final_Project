@@ -11,6 +11,8 @@ import numpy as np
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Polygon, Rectangle
 
+from playground.paths import PRINTABLES_DIR
+
 # ---------------------------------------------------------------------------
 # Page & layout (millimetres) — A3 landscape
 # ---------------------------------------------------------------------------
@@ -76,7 +78,7 @@ BASE_OUTLINE_XZ = np.array(
     dtype=float,
 )
 
-OUT_DIR = Path(__file__).resolve().parent
+OUT_DIR = PRINTABLES_DIR
 
 
 def draw_aruco_marker(ax, marker_id: int, x0: float, y0: float, size_mm: float, zorder: int = 4):

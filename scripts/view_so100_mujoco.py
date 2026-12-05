@@ -2,10 +2,18 @@
 """Open the SO-100 MuJoCo playground in the interactive viewer.
 
 Default: scene_a3_playground.xml (SO101 new_calib + A3 mat).
-Meshes resolve via SO-ARM100/Simulation/SO101/assets/.
+Meshes resolve via vendor/Simulation/SO101/assets/.
 """
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path as _Path
+
+_ROOT = _Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
 
 import argparse
 from pathlib import Path
@@ -13,8 +21,7 @@ from pathlib import Path
 import mujoco
 import mujoco.viewer
 
-HERE = Path(__file__).resolve().parent
-DEFAULT_SCENE = HERE / "scene_a3_playground.xml"  # SO101 new_calib + A3 mat
+from playground.paths import DEFAULT_SCENE
 
 
 def main() -> None:

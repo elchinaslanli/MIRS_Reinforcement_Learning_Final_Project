@@ -1,6 +1,6 @@
 """Map LeRobot SO-100/101 joint angles → MuJoCo (SO101 **new_calib**).
 
-With ``SO-ARM100/Simulation/SO101/so101_new_calib.xml``, joint zeros are the
+With ``vendor/Simulation/SO101/so101_new_calib.xml``, joint zeros are the
 middle of each range — the same convention as LeRobot ``use_degrees``.
 
 Nominal map (arm):

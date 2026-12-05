@@ -20,6 +20,14 @@ Example
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path as _Path
+
+_ROOT = _Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+
 import argparse
 import json
 import math
@@ -30,7 +38,7 @@ import mujoco
 import mujoco.viewer
 from lerobot.robots.so_follower import SO100Follower, SO100FollowerConfig
 
-from so100_joint_map import (
+from playground.joint_map import (
     ARM_KEYS,
     GRIPPER_KEY,
     JAW_JOINT,
@@ -41,10 +49,7 @@ from so100_joint_map import (
     lerobot_deg_to_mujoco_rad,
     mujoco_rad_to_lerobot_deg,
 )
-
-HERE = Path(__file__).resolve().parent
-DEFAULT_SCENE = HERE / "scene_a3_playground.xml"
-DEFAULT_CALIB = HERE / "playground_touch_calibration.json"
+from playground.paths import DEFAULT_CALIB, DEFAULT_SCENE
 
 # Folded home (MuJoCo rad). wrist_roll omitted — kept at current (clamped).
 SIM_HOME_RAD: dict[str, float] = {

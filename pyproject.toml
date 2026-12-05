@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "a3-playground"
+version = "0.1.0"
+description = "SO-100 A3 cube-push playground (MuJoCo twin + ArUco)"
+readme = "README.md"
+requires-python = ">=3.12"
+# Runtime deps stay in requirements.txt (LeRobot stack).
+
+[tool.setuptools.packages.find]
+include = ["playground*"]

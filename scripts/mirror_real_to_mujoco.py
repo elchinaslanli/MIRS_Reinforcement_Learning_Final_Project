@@ -3,9 +3,20 @@
 
 Joint map is near-identity: MuJoCo angle = radians(LeRobot degrees), same names.
 Uses ``scene_a3_playground.xml`` (includes vendor so101_new_calib.xml).
+
+Optional ``--camera``: locate the ArUco cube via mat markers (0–3) + cube faces
+(5–10) and drive the MuJoCo ``cube`` freejoint.
 """
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path as _Path
+
+_ROOT = _Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
 
 import argparse
 import json
@@ -17,7 +28,8 @@ import mujoco
 import mujoco.viewer
 from lerobot.robots.so_follower import SO100Follower, SO100FollowerConfig
 
-from so100_joint_map import (
+from playground.aruco_cube_tracker import ArucoCubeTracker, parse_camera_arg
+from playground.joint_map import (
     ARM_KEYS,
     GRIPPER_KEY,
     JAW_JOINT,
@@ -26,10 +38,9 @@ from so100_joint_map import (
     gripper_to_jaw,
     lerobot_deg_to_mujoco_rad,
 )
+from playground.paths import DEFAULT_CALIB, DEFAULT_SCENE
 
-HERE = Path(__file__).resolve().parent
-DEFAULT_SCENE = HERE / "scene_a3_playground.xml"
-DEFAULT_CALIB = HERE / "playground_touch_calibration.json"
+DEFAULT_CAMERA = "/dev/v4l/by-id/usb-046d_0825_A34459A0-video-index0"
 
 
 def main() -> None:
@@ -46,6 +57,32 @@ def main() -> None:
     )
     parser.add_argument("--calib", type=Path, default=DEFAULT_CALIB)
     parser.add_argument("--no-calib", action="store_true")
+    parser.add_argument(
+        "--camera",
+        nargs="?",
+        const=DEFAULT_CAMERA,
+        default=None,
+        help=(
+            "Enable ArUco cube tracking. Optional device index/path "
+            f"(default if flag alone: {DEFAULT_CAMERA})"
+        ),
+    )
+    parser.add_argument(
+        "--show-camera",
+        action="store_true",
+        help="OpenCV preview window with detected markers",
+    )
+    parser.add_argument(
+        "--camera-model",
+        default="c270",
+        help="Intrinsics preset: c270 (default) | fov",
+    )
+    parser.add_argument(
+        "--camera-fov",
+        type=float,
+        default=None,
+        help="Override with horizontal FOV (deg); ignores --camera-model",
+    )
     args = parser.parse_args()
 
     offsets_rad = {name: 0.0 for name in ARM_KEYS}
@@ -95,6 +132,27 @@ def main() -> None:
     jaw_adr = int(model.jnt_qposadr[jaw_id])
     jaw_lo, jaw_hi = map(float, model.jnt_range[jaw_id])
 
+    cube_jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "cube_joint")
+    cube_qadr = int(model.jnt_qposadr[cube_jid]) if cube_jid >= 0 else -1
+    cube_dadr = int(model.jnt_dofadr[cube_jid]) if cube_jid >= 0 else -1
+    if args.camera and cube_qadr < 0:
+        raise SystemExit("Scene has no cube_joint; regenerate playground scene.")
+
+    tracker: ArucoCubeTracker | None = None
+    if args.camera is not None:
+        cam = parse_camera_arg(str(args.camera))
+        tracker = ArucoCubeTracker(
+            cam,
+            model=args.camera_model,
+            fov_deg=args.camera_fov,
+            show=args.show_camera,
+        )
+        print(
+            "ArUco cube tracking ON (background vision thread) — "
+            "need ≥2 mat markers (0–3) + ≥1 cube face (5–10).",
+            flush=True,
+        )
+
     print("Connecting robot…", flush=True)
     robot = SO100Follower(
         SO100FollowerConfig(port=args.port, id=args.id, use_degrees=True)
@@ -119,6 +177,7 @@ def main() -> None:
     print("Ctrl+C or close the viewer to quit.", flush=True)
 
     dt = 1.0 / args.fps
+    last_cube_log = 0.0
     try:
         with mujoco.viewer.launch_passive(model, data) as viewer:
             while viewer.is_running():
@@ -147,12 +206,32 @@ def main() -> None:
                         open_pct=gripper_open_pct,
                     )
 
+                # Non-blocking: vision thread owns the camera.
+                if tracker is not None:
+                    pose = tracker.latest_pose()
+                    if pose is not None:
+                        data.qpos[cube_qadr : cube_qadr + 3] = pose.pos_m
+                        data.qpos[cube_qadr + 3 : cube_qadr + 7] = pose.quat_wxyz
+                        if cube_dadr >= 0:
+                            data.qvel[cube_dadr : cube_dadr + 6] = 0.0
+                        now = time.perf_counter()
+                        if now - last_cube_log > 1.0:
+                            p = pose.pos_m
+                            print(
+                                f"cube xyz=({p[0]:.3f},{p[1]:.3f},{p[2]:.3f}) "
+                                f"faces={pose.face_ids} mat={pose.n_mat}",
+                                flush=True,
+                            )
+                            last_cube_log = now
+
                 mujoco.mj_forward(model, data)
                 viewer.sync()
                 time.sleep(max(0.0, dt - (time.perf_counter() - t0)))
     except KeyboardInterrupt:
         print("\nStopped.", flush=True)
     finally:
+        if tracker is not None:
+            tracker.close()
         robot.disconnect()
         print("Robot disconnected.", flush=True)
 

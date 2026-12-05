@@ -19,6 +19,14 @@ Example
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path as _Path
+
+_ROOT = _Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+
 import argparse
 import json
 import math
@@ -31,9 +39,9 @@ import mujoco
 import numpy as np
 from lerobot.robots.so_follower import SO100Follower, SO100FollowerConfig
 
-from generate_a3_playground_scene import layout_mm, page_to_mujoco
-from generate_a3_workspace import ARUCO_SIZE_MM, GOAL_SIZE_MM
-from so100_joint_map import (
+from playground.generate_a3_playground_scene import layout_mm, page_to_mujoco
+from playground.generate_a3_workspace import ARUCO_SIZE_MM, GOAL_SIZE_MM
+from playground.joint_map import (
     ARM_KEYS,
     GRIPPER_KEY,
     JAW_JOINT,
@@ -42,10 +50,9 @@ from so100_joint_map import (
     gripper_to_jaw,
     lerobot_deg_to_mujoco_rad,
 )
+from playground.paths import DEFAULT_CALIB, DEFAULT_SCENE
 
-HERE = Path(__file__).resolve().parent
-DEFAULT_SCENE = HERE / "scene_a3_playground.xml"
-DEFAULT_OUT = HERE / "playground_touch_calibration.json"
+DEFAULT_OUT = DEFAULT_CALIB
 
 # Prefer site gripperframe on so101_new_calib; fallback body+offset
 DEFAULT_TIP_SITE = "gripperframe"

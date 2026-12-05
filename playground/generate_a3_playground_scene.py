@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a 1:1 MuJoCo scene: A3 playground + SO101 **new_calib** (LeRobot zeros).
 
-Writes under SO-ARM100/Simulation/SO101/:
+Writes under vendor/Simulation/SO101/:
   playground_assets/aruco_*.png, a3_paper.png
   scene_a3_playground.xml (+ so101_new_calib_on_mat.xml)
 
@@ -12,12 +12,13 @@ paper +X (right) maps to world −Y.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from generate_a3_workspace import (
+from playground.generate_a3_workspace import (
     A3_H_MM,
     A3_W_MM,
     ARUCO_BASE_GAP_MM,
@@ -34,14 +35,13 @@ from generate_a3_workspace import (
     TRIPOD_CLEAR_MM,
     centered_outline_xz,
 )
-from generate_cube_template import FACE_IDS
+from playground.generate_cube_template import FACE_IDS
+from playground.paths import PROJECT_ROOT, SO101_DIR
 
-HERE = Path(__file__).resolve().parent
 CUBE_SIDE_M = 0.040
 # Marker half-size on cube faces (~32 mm, matches A4 net quiet zone)
 CUBE_MARKER_HALF_M = 0.016
 CUBE_MARKER_THICK_M = 0.0005
-SO101_DIR = HERE / "SO-ARM100" / "Simulation" / "SO101"
 ROBOT_XML = "so101_new_calib.xml"  # same directory as generated scene
 TEX_DIR = SO101_DIR / "playground_assets"
 # Textures next to the scene XML (relative to SO101_DIR)
@@ -149,7 +149,7 @@ def main() -> None:
     if not robot_path.is_file():
         raise SystemExit(
             f"Missing {robot_path}\n"
-            "Clone https://github.com/TheRobotStudio/SO-ARM100 into final_project/SO-ARM100"
+            "Clone https://github.com/TheRobotStudio/SO-ARM100 into final_project/vendor"
         )
 
     TEX_DIR.mkdir(exist_ok=True)
@@ -303,13 +303,15 @@ def main() -> None:
 
     out = SO101_DIR / "scene_a3_playground.xml"
     out.write_text(xml)
-    # Convenience symlink in final_project/ for scripts
-    link = HERE / "scene_a3_playground.xml"
+    # Convenience symlink under scenes/ for scripts
+    scenes = PROJECT_ROOT / "scenes"
+    scenes.mkdir(exist_ok=True)
+    link = scenes / "scene_a3_playground.xml"
     if link.is_symlink() or link.is_file():
         link.unlink()
-    link.symlink_to(out.relative_to(HERE))
+    link.symlink_to(Path(os.path.relpath(out, start=scenes)))
     print(f"Wrote {out}")
-    print(f"Symlink {link.name} → {out.relative_to(HERE)}")
+    print(f"Symlink scenes/{link.name} → {out.relative_to(PROJECT_ROOT)}")
     print(f"goal_mj={goal_p}  mat_c={mat_c}")
 
 
