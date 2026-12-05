@@ -11,12 +11,22 @@ Printable A3 workspace + ArUco cube, then LeRobot control / RL on the real arm.
 final_project/
   scripts/          # robot / sim CLIs
   playground/       # shared Python package (vision, joint map, generators)
-  calib/            # twin calibration JSON
+  calib/            # twin calibration JSON (real arm)
   printables/       # PDFs/PNGs + generate_* CLIs
   Simulation/       # SO101 meshes + MJCF + scene_a3_playground.xml
   docs/             # RUN + PROGRESS
-  camera_snapshots/ # optional debug frames
 ```
+
+## Sim-only / training handoff
+
+Default scene: **`Simulation/SO101/scene_a3_playground.xml`** (A3 mat + SO101 **new_calib** + cube + goal).
+
+```bash
+source .venv/bin/activate
+python scripts/view_so100_mujoco.py   # no robot required
+```
+
+There is **no Gym/RL env wrapper yet** — build obs/action/reward on that scene. Keep joint names/convention from `playground/joint_map.py` so policies can later run on the real arm via `scripts/so100_runtime.py`. Details: [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Environment setup
 

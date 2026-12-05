@@ -36,7 +36,6 @@
 | `docs/PROGRESS.md` | This document |
 | `README.md` | Setup / hardware |
 | `requirements.txt` / `pyproject.toml` | Deps + editable `playground` package |
-| `camera_snapshots/` | Optional debug captures |
 | `.venv/` | Local Python 3.12 environment (gitignored) |
 
 **Regenerate mats / scene:**
@@ -231,7 +230,7 @@ python xbox_joint_teleop.py --port /dev/ttyACM0 --id so100_follower
 | Choice | Why |
 |--------|-----|
 | **`so101_new_calib.xml`** | Mid-range joint zeros = LeRobot `use_degrees` → **identity** map `q_mj = radians(q_lr)` |
-| Avoid menagerie / old_calib | Different zero convention → wrong joint map |
+| Avoid old_calib / mismatched MJCF zeros | Different zero convention → wrong joint map |
 
 Sim tree: `final_project/Simulation` kept **slim** — only `SO101/` (dropped STL/STEP/Optional/media/nested `.git`). Scene lives next to the robot XML so `meshdir=assets` resolves:
 
@@ -372,7 +371,7 @@ Implemented in `aruco_cube_tracker.c270_camera_matrix()` / `C270_FX_AT_1280`. De
 ### Known issues / next
 
 - Cube pose can still show a **few cm XY bias** vs a known mat corner (approximate `K`, paper vs sim alignment, print scale). Optional later: XY offset JSON or real chessboard calib.
-- Early bugs fixed: left-handed mat axes (board RMSE ~283), IPPE flip + averaging faces (teleporting cube).
+- Early bugs fixed: left-handed mat axes (board RMSE ~283), IPPE flip + averaging disagreeing face poses.
 
 ```bash
 python scripts/mirror_real_to_mujoco.py --passive --camera --show-camera
@@ -410,9 +409,9 @@ python scripts/mirror_real_to_mujoco.py --passive --camera --show-camera
 
 ## Next immediate step
 
-1. Verify cube overlay on known mat corners with C270 `K`; add a tiny XY offset JSON if bias remains.
-2. Wire cube pose into `so100_runtime` / RL observation (cube–goal distance).
-3. Improve tip RMSE / re-run touch points if tip-accurate control is needed.
+1. **Sim RL env** on `Simulation/SO101/scene_a3_playground.xml` (obs / action / reward — e.g. cube–goal distance). No Gym wrapper in-repo yet.
+2. Optional: residual cube XY bias on real camera; tip RMSE if tip-accurate control is needed.
+3. Wire trained policy into `so100_runtime` (`step_action` / `run_policy`) for real deploy.
 
 ---
 
@@ -423,7 +422,7 @@ python scripts/mirror_real_to_mujoco.py --passive --camera --show-camera
 - Tripod in front of workspace (beyond goal), not marked on the mat.
 - Reachable-space drawing optional via `SHOW_REACHABLE_SPACE`.
 - Prefer vector ArUcos in PDF generators for reliable printing.
-- Twin must use **new_calib**, not old_calib / mismatched menagerie zeros.
+- Twin must use **new_calib**, not old_calib or mismatched MJCF zeros.
 - Mat edge = **on-table yellow housing rear**, not clamp plate (clamp overhangs paper).
 - Tip calib ≠ twist/gripper calib; do not fit `wrist_roll` from tip XYZ.
 - Twist capture: tip-down, jaws ‖ table, moving jaw **right from front**.

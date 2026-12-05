@@ -25,7 +25,6 @@ Layout:
 | `printables/` | A3 mat + cube net PDF/PNG **and** their generator CLIs |
 | `Simulation/` | SO101 meshes + MJCF + `scene_a3_playground.xml` |
 | `docs/` | This file + PROGRESS |
-| `camera_snapshots/` | Optional debug captures |
 
 ---
 
@@ -231,9 +230,11 @@ python scripts/xbox_joint_teleop.py --port /dev/ttyACM0 --id so100_follower
 | Rebuild sim scene | `scripts/generate_a3_playground_scene.py` |
 | Look at twin (no robot) | `scripts/view_so100_mujoco.py` |
 | Hand-move → check twin | `scripts/mirror_real_to_mujoco.py --passive` |
+| Twin + live ArUco cube | `scripts/mirror_real_to_mujoco.py --passive --camera` |
 | Drag sim → drive real | `scripts/sim_to_real_mujoco.py` |
 | Calibrate twin | `scripts/calibrate_playground_touch.py` |
 | Auton. touch / traj | `scripts/so100_runtime.py --from-calib …` |
+| Auton. + live ArUco cube | `scripts/so100_runtime.py --from-calib … --camera --show-camera` |
 | Gamepad joints | `scripts/xbox_joint_teleop.py` |
 
 ---
@@ -245,4 +246,4 @@ python scripts/xbox_joint_teleop.py --port /dev/ttyACM0 --id so100_follower
 3. Port access: `lerobot-find-port`, or `sudo chmod 666 /dev/ttyACM0` / dialout group.
 4. Scene meshes live in `Simulation/SO101/assets/` (not a top-level `assets/`).
 
-Legacy unused: `so_arm100.xml`, `scene_push.xml` (old Menagerie SO-100). Prefer `Simulation/SO101/scene_a3_playground.xml`.
+Use **`Simulation/SO101/scene_a3_playground.xml`** only (SO101 new_calib). Do not load old-calib or unrelated SO-100 MJCF.

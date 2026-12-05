@@ -9,7 +9,7 @@ Stabilization
 - Auto-pick in-plane mat marker orientation (lowest board PnP RMSE).
 - Prefer **top** face (ID 9) when visible.
 - Evaluate both IPPE solutions; score by reprojection + continuity.
-- EMA + jump gate so the MuJoCo cube does not teleport.
+- EMA + jump gate to reject large discontinuous pose jumps.
 """
 
 from __future__ import annotations

@@ -16,5 +16,5 @@ Pillow>=10.0,<14.0
 # RL env scaffolding (also pulled by lerobot; listed explicitly for clarity)
 gymnasium>=1.1.1,<2.0
 
-# MuJoCo sim (SO-100 MJCF from menagerie / friend)
+# MuJoCo (local SO101 scene under Simulation/SO101/)
 mujoco>=3.2.0

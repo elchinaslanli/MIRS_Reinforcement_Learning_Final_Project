@@ -567,7 +567,7 @@ class SO100Runtime:
             self._viewer.sync()
         time.sleep(max(0.0, self.dt - (time.perf_counter() - t0)))
 
-    # ----- commands (inference-friendly) -------------------------------------
+    # ----- policy / inference API --------------------------------------------
 
     def step_action(self, action: dict[str, float]) -> dict[str, float]:
         """Send one LeRobot-style action ``{name.pos: value}`` or bare joint dict."""

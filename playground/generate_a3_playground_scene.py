@@ -50,7 +50,7 @@ TEX_REL = "playground_assets"
 # waveshare/clamp plate. Paper y=0 locks here so the mat edge meets the yellow
 # housing in the viewer (clamp plate overhangs past the paper, as on the desk).
 SO101_BASE_REAR_X_M = -0.0223647
-# base_so101_v2 feet sit at z=-0.0024 in the stock XML (meant to bite a z=0 floor).
+# base_so101_v2 feet sit at z=-0.0024 in the stock XML (penetrates a z=0 floor).
 # Raise the base so those feet rest on the mat top (mat center 0.0005 + half 0.0005).
 SO101_BASE_Z_M = 0.0034
 MAT_HALF_Z_M = 0.0005
@@ -212,7 +212,7 @@ def main() -> None:
         for name, mid, pos, euler in face_specs
     )
 
-    # Stock SO101 base bites z=0; write a playground copy with base raised onto the mat.
+    # Stock SO101 base penetrates z=0; write a playground copy with base raised onto the mat.
     robot_src = robot_path.read_text()
     needle = '<body name="base" pos="0 0 0"'
     if needle not in robot_src:
