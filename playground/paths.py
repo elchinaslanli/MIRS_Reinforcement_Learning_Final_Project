@@ -10,8 +10,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-SO101_DIR = PROJECT_ROOT / "vendor" / "Simulation" / "SO101"
-DEFAULT_SCENE = PROJECT_ROOT / "scenes" / "scene_a3_playground.xml"
+SO101_DIR = PROJECT_ROOT / "Simulation" / "SO101"
+DEFAULT_SCENE = SO101_DIR / "scene_a3_playground.xml"
 DEFAULT_CALIB = PROJECT_ROOT / "calib" / "playground_touch_calibration.json"
 PRINTABLES_DIR = PROJECT_ROOT / "printables"
 DOCS_DIR = PROJECT_ROOT / "docs"

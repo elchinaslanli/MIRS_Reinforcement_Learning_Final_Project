@@ -21,10 +21,9 @@ Layout:
 |------|----------|
 | `scripts/` | Robot / sim CLIs (mirror, runtime, calib, viewer, scene) |
 | `playground/` | Shared Python package (vision, joint map, generators) |
-| `scenes/` | Symlink to MuJoCo playground XML |
 | `calib/` | Twin calibration JSON |
 | `printables/` | A3 mat + cube net PDF/PNG **and** their generator CLIs |
-| `vendor/` | Vendor SO101 meshes + MJCF |
+| `Simulation/` | SO101 meshes + MJCF + `scene_a3_playground.xml` |
 | `docs/` | This file + PROGRESS |
 | `camera_snapshots/` | Optional debug captures |
 
@@ -43,13 +42,11 @@ Print PDFs at **100%** (no fit-to-page).
 
 ## 2. Generate / refresh the MuJoCo scene
 
-Rewrites textures + `scene_a3_playground.xml` under `vendor/Simulation/SO101/`.
+Rewrites textures + `scene_a3_playground.xml` under `Simulation/SO101/` (the path scripts load by default).
 
 ```bash
 python scripts/generate_a3_playground_scene.py
 ```
-
-Symlink: `scenes/scene_a3_playground.xml` → that scene.
 
 ---
 
@@ -58,7 +55,7 @@ Symlink: `scenes/scene_a3_playground.xml` → that scene.
 ```bash
 python scripts/view_so100_mujoco.py
 # optional:
-python scripts/view_so100_mujoco.py --model scenes/scene_a3_playground.xml --keyframe home
+python scripts/view_so100_mujoco.py --model Simulation/SO101/scene_a3_playground.xml --keyframe home
 python scripts/view_so100_mujoco.py --keyframe ""   # skip keyframe
 ```
 
@@ -246,6 +243,6 @@ python scripts/xbox_joint_teleop.py --port /dev/ttyACM0 --id so100_follower
 1. Servo adapter at **7.4 V** (USB-C alone is not enough).
 2. Jumpers → **B** (USB).
 3. Port access: `lerobot-find-port`, or `sudo chmod 666 /dev/ttyACM0` / dialout group.
-4. Scene meshes live in `vendor/Simulation/SO101/assets/` (not a top-level `assets/`).
+4. Scene meshes live in `Simulation/SO101/assets/` (not a top-level `assets/`).
 
-Legacy unused: `so_arm100.xml`, `scene_push.xml` (old Menagerie SO-100). Prefer `scenes/scene_a3_playground.xml`.
+Legacy unused: `so_arm100.xml`, `scene_push.xml` (old Menagerie SO-100). Prefer `Simulation/SO101/scene_a3_playground.xml`.

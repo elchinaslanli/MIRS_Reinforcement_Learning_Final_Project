@@ -2,7 +2,7 @@
 """Open the SO-100 MuJoCo playground in the interactive viewer.
 
 Default: scene_a3_playground.xml (SO101 new_calib + A3 mat).
-Meshes resolve via vendor/Simulation/SO101/assets/.
+Meshes resolve via Simulation/SO101/assets/.
 """
 
 from __future__ import annotations

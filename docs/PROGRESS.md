@@ -4,7 +4,7 @@
 
 **Hardware kit:** **one arm only** (follower) — no leader arm.
 
-**Last updated:** 2026-12-05 (repo layout: `scripts/` + `playground/` + `calib/` / `printables/` / `scenes/` / `docs/`)
+**Last updated:** 2026-12-05 (repo layout: `scripts/` + `playground/` + `calib/` / `printables/` / `Simulation/` / `docs/`)
 
 > **Maintainer note:** Update this file after every meaningful step (hardware, software, experiments).
 
@@ -27,11 +27,11 @@
 |------|------|
 | `scripts/` | Robot / sim CLIs (mirror, runtime, calib, scene, teleop, viewer) |
 | `playground/` | Shared package: ArUco tracker, joint map, scene/mat generators, `paths.py` |
-| `scenes/scene_a3_playground.xml` | Symlink → `vendor/Simulation/SO101/scene_a3_playground.xml` |
 | `calib/playground_touch_calibration.json` | Latest twin calibration |
 | `printables/` | A3 mat + cube net PDF/PNG + `generate_*.py` CLIs (print at **100%**) |
-| `vendor/` | Slimmed vendor tree: `Simulation/SO101/` only |
-| `vendor/Simulation/SO101/playground_assets/` | ArUco / paper textures |
+| `Simulation/` | Slimmed SO101 tree: meshes + MJCF + playground scene |
+| `Simulation/SO101/scene_a3_playground.xml` | Default MuJoCo scene (A3 + new_calib on mat) |
+| `Simulation/SO101/playground_assets/` | ArUco / paper textures |
 | `docs/RUN.md` | Run instructions for every mode |
 | `docs/PROGRESS.md` | This document |
 | `README.md` | Setup / hardware |
@@ -88,7 +88,7 @@ From `generate_a3_workspace.py`:
 
 ### Sources used
 
-- **Base outline:** measured from [TheRobotStudio/SO-ARM100 `Base_SO101.stl`](https://github.com/TheRobotStudio/vendor/blob/main/STL/SO101/Individual/Base_SO101.stl)
+- **Base outline:** measured from [TheRobotStudio/SO-ARM100 `Base_SO101.stl`](https://github.com/TheRobotStudio/SO-ARM100/blob/main/STL/SO101/Individual/Base_SO101.stl)
 - **Reach radius / pan:** approximate public specs (OpenRAL ~0.32 m workspace; shoulder pan ~±110°) — not a full IK map
 - Early “150 mm min reach” hole was **wrong** for this arm (user confirmed close reaches work); overlay now fills from base centre when enabled
 
@@ -233,11 +233,11 @@ python xbox_joint_teleop.py --port /dev/ttyACM0 --id so100_follower
 | **`so101_new_calib.xml`** | Mid-range joint zeros = LeRobot `use_degrees` → **identity** map `q_mj = radians(q_lr)` |
 | Avoid menagerie / old_calib | Different zero convention → wrong joint map |
 
-Vendor tree: `final_project/vendor` kept **slim** — only `Simulation/SO101/` (dropped STL/STEP/Optional/media/nested `.git`). Scene lives next to the robot XML so `meshdir=assets` resolves:
+Sim tree: `final_project/Simulation` kept **slim** — only `SO101/` (dropped STL/STEP/Optional/media/nested `.git`). Scene lives next to the robot XML so `meshdir=assets` resolves:
 
-- Written: `vendor/Simulation/SO101/scene_a3_playground.xml`
-- Textures: `vendor/Simulation/SO101/playground_assets/`
-- Convenience symlink: `final_project/scenes/scene_a3_playground.xml` (recreate with `ln -sfn` or regen if missing)
+- Written: `Simulation/SO101/scene_a3_playground.xml`
+- Textures: `Simulation/SO101/playground_assets/`
+- Default load path: `Simulation/SO101/scene_a3_playground.xml` (`playground.paths.DEFAULT_SCENE`)
 - Raised robot copy: `so101_new_calib_on_mat.xml` (base `pos z = 0.0034` so feet sit on mat top)
 - Cube in scene has **all six** ArUco faces (IDs 5–10, same as A4 net)
 
@@ -427,7 +427,7 @@ python scripts/mirror_real_to_mujoco.py --passive --camera --show-camera
 - Mat edge = **on-table yellow housing rear**, not clamp plate (clamp overhangs paper).
 - Tip calib ≠ twist/gripper calib; do not fit `wrist_roll` from tip XYZ.
 - Twist capture: tip-down, jaws ‖ table, moving jaw **right from front**.
-- Keep only `vendor/Simulation/SO101` (not full vendor CAD dump).
+- Keep only `Simulation/SO101` (not full vendor CAD dump).
 - Cube tracking: prefer top face; never average disagreeing IPPE/face poses.
 - C270: use datasheet `K` (fx≈1429 @ 1280), not ~62° HFOV guess (~1066).
 - Camera / robot loops must stay independent (background vision + `latest_pose`); do not `cap.read` in `send_action` / control tick.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a 1:1 MuJoCo scene: A3 playground + SO101 **new_calib** (LeRobot zeros).
 
-Writes under vendor/Simulation/SO101/:
+Writes under Simulation/SO101/:
   playground_assets/aruco_*.png, a3_paper.png
   scene_a3_playground.xml (+ so101_new_calib_on_mat.xml)
 
@@ -12,7 +12,6 @@ paper +X (right) maps to world −Y.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import cv2
@@ -149,7 +148,7 @@ def main() -> None:
     if not robot_path.is_file():
         raise SystemExit(
             f"Missing {robot_path}\n"
-            "Clone https://github.com/TheRobotStudio/SO-ARM100 into final_project/vendor"
+            "Clone https://github.com/TheRobotStudio/SO-ARM100 into final_project/Simulation"
         )
 
     TEX_DIR.mkdir(exist_ok=True)
@@ -303,15 +302,7 @@ def main() -> None:
 
     out = SO101_DIR / "scene_a3_playground.xml"
     out.write_text(xml)
-    # Convenience symlink under scenes/ for scripts
-    scenes = PROJECT_ROOT / "scenes"
-    scenes.mkdir(exist_ok=True)
-    link = scenes / "scene_a3_playground.xml"
-    if link.is_symlink() or link.is_file():
-        link.unlink()
-    link.symlink_to(Path(os.path.relpath(out, start=scenes)))
-    print(f"Wrote {out}")
-    print(f"Symlink scenes/{link.name} → {out.relative_to(PROJECT_ROOT)}")
+    print(f"Wrote {out.relative_to(PROJECT_ROOT)}")
     print(f"goal_mj={goal_p}  mat_c={mat_c}")
 
 

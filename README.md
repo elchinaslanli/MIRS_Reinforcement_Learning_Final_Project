@@ -11,10 +11,9 @@ Printable A3 workspace + ArUco cube, then LeRobot control / RL on the real arm.
 final_project/
   scripts/          # robot / sim CLIs
   playground/       # shared Python package (vision, joint map, generators)
-  scenes/           # MuJoCo scene symlink
   calib/            # twin calibration JSON
   printables/       # PDFs/PNGs + generate_* CLIs
-  vendor/           # upstream SO101 meshes + MJCF (TheRobotStudio)
+  Simulation/       # SO101 meshes + MJCF + scene_a3_playground.xml
   docs/             # RUN + PROGRESS
   camera_snapshots/ # optional debug frames
 ```

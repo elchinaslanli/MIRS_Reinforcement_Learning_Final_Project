@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI: rebuild MuJoCo A3 playground scene + scenes/ symlink."""
+"""CLI: rebuild MuJoCo A3 playground scene under Simulation/SO101/."""
 
 from __future__ import annotations
 

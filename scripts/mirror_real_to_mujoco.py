@@ -2,7 +2,7 @@
 """Mirror the real SO-100/101 follower into MuJoCo (SO101 new_calib twin).
 
 Joint map is near-identity: MuJoCo angle = radians(LeRobot degrees), same names.
-Uses ``scene_a3_playground.xml`` (includes vendor so101_new_calib.xml).
+Uses ``scene_a3_playground.xml`` (includes so101_new_calib on mat).
 
 Optional ``--camera``: locate the ArUco cube via mat markers (0–3) + cube faces
 (5–10) and drive the MuJoCo ``cube`` freejoint.
